@@ -6,8 +6,8 @@
 
 set -eu
 
-SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-SURGE_ROOT="$(CDPATH= cd -- "${SCRIPT_DIR}/.." && pwd)"
+SCRIPT_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
+SURGE_ROOT="$(CDPATH='' cd -- "${SCRIPT_DIR}/.." && pwd)"
 
 if [ "${1:-}" = "--remote" ]; then
 	shift
@@ -38,6 +38,7 @@ else
 fi
 for uf in $unit_glob; do
 	[ -f "$uf" ] || continue
+	# shellcheck disable=SC2016
 	if grep -n '\${' "$uf" | grep -v 'Environment=' >/dev/null 2>&1; then
 		fail "unresolved \${...} placeholder in ${uf}"
 	fi

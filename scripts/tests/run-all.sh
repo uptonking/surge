@@ -3,7 +3,7 @@
 
 set -eu
 
-SURGE_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)"
+SURGE_ROOT="$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)"
 cd "$SURGE_ROOT"
 
 ./scripts/tests/check-code-size.sh

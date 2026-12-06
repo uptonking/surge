@@ -4,7 +4,7 @@
 set -eu
 
 if [ -z "${SURGE_ROOT:-}" ]; then
-	SURGE_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+	SURGE_ROOT="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 	if [ ! -f "${SURGE_ROOT}/config.env" ] && [ -f "$(pwd)/config.env" ]; then
 		SURGE_ROOT="$(pwd)"
 	fi

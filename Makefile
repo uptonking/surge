@@ -21,7 +21,7 @@ lint:
 	./scripts/tests/check-code-size.sh
 	@while IFS= read -r f; do sh -n "$$f"; done < <(find scripts -type f -name '*.sh' | sort)
 	@if command -v shellcheck >/dev/null 2>&1; then \
-		shellcheck -x -P scripts/lib scripts/*.sh scripts/lib/*.sh scripts/tests/*.sh; \
+		shellcheck -x -P scripts:scripts/lib scripts/*.sh scripts/lib/*.sh scripts/tests/*.sh; \
 		printf 'OK: shellcheck passed.\n'; \
 	fi
 	@printf 'OK: surge POSIX sh lint passed.\n'

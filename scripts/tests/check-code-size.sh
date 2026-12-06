@@ -4,7 +4,7 @@
 set -eu
 
 MAX_LINES=599
-SURGE_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)"
+SURGE_ROOT="$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)"
 failed=0
 
 for file in $(find "$SURGE_ROOT" -type f \( -name '*.sh' -o -path '*/tests/*' \) -not -path '*/.git/*' | sort); do
