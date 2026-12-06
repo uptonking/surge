@@ -5,7 +5,7 @@ description="Surge Boot Initialization (BBR, Hosts Cache, Port Hopping)"
 
 depend() {
 	need localmount
-	before net firewall xray hysteria gost
+	before net firewall xray hysteria
 }
 
 start() {

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Show service status, resource usage, listening ports, and client links.
+# Show service status, resource usage, listening ports, relays, and client links.
 
 set -eu
 
@@ -14,24 +14,22 @@ load_env "${1:-}"
 printf '=== Node: %s (%s) | OS: %s | Init: %s ===\n' "$NODE_NAME" "$NODE_HOST" "$OS_PRETTY" "$INIT_SYSTEM"
 
 if [ "${XRAY_ENABLE:-1}" = "1" ]; then
-	xray_active="stopped"
-	xray_enabled="disabled"
+	xray_active="stopped"; xray_enabled="disabled"
 	svc_is_active xray && xray_active="running"
 	svc_is_enabled xray && xray_enabled="enabled"
-	printf 'xray     : %-8s (boot: %s, listen: 0.0.0.0:%s/tcp -> public %s:%s)\n' \
-		"$xray_active" "$xray_enabled" "$VLESS_LISTEN_PORT" "$NODE_HOST" "$PUBLIC_VLESS_PORT"
+	printf 'xray     : %-8s (boot: %s, listen: 0.0.0.0:%s/tcp -> public %s:%s, buf: %sKB)\n' \
+		"$xray_active" "$xray_enabled" "$VLESS_LISTEN_PORT" "$NODE_HOST" "$PUBLIC_VLESS_PORT" "$XRAY_BUFFER_SIZE"
 else
 	printf 'xray     : disabled (XRAY_ENABLE=0)\n'
 fi
 
 if [ "${HYSTERIA_ENABLE:-0}" = "1" ]; then
-	hy_active="stopped"
-	hy_enabled="disabled"
+	hy_active="stopped"; hy_enabled="disabled"
 	svc_is_active hysteria && hy_active="running"
 	svc_is_enabled hysteria && hy_enabled="enabled"
 	hy_hop_info=""
 	if [ -n "${HYSTERIA_HOP_PORTS:-}" ]; then
-		if hysteria_port_hop_active; then
+		if udp_port_hop_active "$HYSTERIA_HOP_PORTS" "$HYSTERIA_LISTEN_PORT" "surge-hy2-hop"; then
 			hy_hop_info=", hop: ${HYSTERIA_CLIENT_PORTS} -> :${HYSTERIA_LISTEN_PORT}/udp"
 		else
 			hy_hop_info=", hop: INACTIVE (${HYSTERIA_HOP_PORTS})"
@@ -43,22 +41,18 @@ else
 	printf 'hysteria : disabled (HYSTERIA_ENABLE=0)\n'
 fi
 
-if [ "${RELAY_ENABLE:-0}" = "1" ] && [ -n "${RELAY_FORWARD:-}" ]; then
-	printf 'relay    : enabled (listen: 0.0.0.0:%s/tcp -> %s via Xray)\n' \
-		"${RELAY_LISTEN_PORT:-80}" "$RELAY_FORWARD"
-else
-	printf 'relay    : disabled (RELAY_ENABLE=0)\n'
-fi
-
-if [ "${GOST_ENABLE:-0}" = "1" ]; then
-	gost_active="stopped"
-	gost_enabled="disabled"
-	svc_is_active gost && gost_active="running"
-	svc_is_enabled gost && gost_enabled="enabled"
-	printf 'gost     : %-8s (boot: %s, args: %s)\n' "$gost_active" "$gost_enabled" "$GOST_ARGS"
-else
-	printf 'gost     : disabled (GOST_ENABLE=0)\n'
-fi
+relay_count=0
+for entry in $(iter_relays); do
+	IFS='|' read -r rname rproto rpub rlport rtarget <<EOF
+$entry
+EOF
+	rnet="tcp"; [ "$rproto" = "hy2" ] && rnet="udp"
+	rst="down"; port_is_listening "$rnet" "$rlport" && rst="up"
+	printf 'relay    : %-18s (%s/%s, status: %s, listen: :%s, public: %s -> %s)\n' \
+		"$rname" "$rproto" "$rnet" "$rst" "$rlport" "$rpub" "$rtarget"
+	relay_count=$((relay_count + 1))
+done
+[ "$relay_count" -eq 0 ] && printf 'relay    : none configured\n'
 
 boot_stat="disabled"
 svc_is_enabled surge-boot && boot_stat="enabled"
@@ -67,16 +61,16 @@ printf 'watchdog : %s\n' "$(watchdog_status)"
 
 printf '\n=== Listening Sockets ===\n'
 if command -v ss >/dev/null 2>&1; then
-	ss -tulnp | grep -E 'xray|hysteria|gost' || true
+	ss -tulnp | grep -E 'xray|hysteria' || true
 else
-	netstat -tulnp 2>/dev/null | grep -E 'xray|hysteria|gost' || true
+	netstat -tulnp 2>/dev/null | grep -E 'xray|hysteria' || true
 fi
 
 printf '\n=== Process RSS Memory ===\n'
 for p in /proc/[0-9]*; do
 	comm="$(cat "$p/comm" 2>/dev/null || true)"
 	case "$comm" in
-		xray|hysteria|gost)
+		xray|hysteria)
 			pid="${p#/proc/}"
 			rss_kb="$(awk '/^VmRSS:/ {print $2}' "$p/status" 2>/dev/null || echo 0)"
 			awk -v pid="$pid" -v rss="$rss_kb" -v comm="$comm" 'BEGIN {printf "PID %-6s RSS %6.1f MiB  %s\n", pid, rss/1024, comm}'

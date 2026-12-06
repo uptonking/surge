@@ -12,15 +12,8 @@ detect_os
 detect_resources
 load_env "${1:-}"
 
-if [ "${XRAY_ENABLE:-1}" = "1" ]; then
-	svc_enable_and_restart xray
-fi
-if [ "${HYSTERIA_ENABLE:-0}" = "1" ]; then
-	reconcile_hysteria_port_hop || warn "hysteria port hopping not active"
-	svc_enable_and_restart hysteria
-fi
-if [ "${GOST_ENABLE:-0}" = "1" ]; then
-	svc_enable_and_restart gost
-fi
+reconcile_all_port_hops || warn "port hopping reconciliation reported a warning"
+[ "${XRAY_ENABLE:-1}" = "1" ] && svc_enable_and_restart xray
+[ "${HYSTERIA_ENABLE:-0}" = "1" ] && svc_enable_and_restart hysteria
 
 "${SCRIPT_DIR}/status.sh"

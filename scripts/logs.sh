@@ -1,6 +1,6 @@
 #!/bin/sh
-# Tail logs for xray, hysteria, or gost across systemd and OpenRC.
-# Usage: ./scripts/logs.sh [xray|hysteria|gost]
+# Tail logs for xray or hysteria across systemd and OpenRC.
+# Usage: ./scripts/logs.sh [xray|hysteria]
 
 set -eu
 

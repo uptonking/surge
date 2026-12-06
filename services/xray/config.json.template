@@ -54,11 +54,11 @@
   "policy": {
     "levels": {
       "0": {
-        "handshake": 15,
+        "handshake": 8,
         "connIdle": 300,
-        "uplinkOnly": 4,
-        "downlinkOnly": 8,
-        "bufferSize": 256
+        "uplinkOnly": 2,
+        "downlinkOnly": 5,
+        "bufferSize": ${XRAY_BUFFER_SIZE}
       }
     }
   },
@@ -92,7 +92,8 @@
           "shortIds": ${REALITY_SHORT_IDS_JSON}
         },
         "sockopt": {
-          "tcpFastOpen": false,
+          "tcpFastOpen": true,
+          "tcpNoDelay": true,
           "tcpCongestion": "bbr",
           "tcpKeepAliveIdle": ${TCP_KEEPALIVE_IDLE},
           "tcpKeepAliveInterval": ${TCP_KEEPALIVE_INTERVAL}
@@ -101,7 +102,7 @@
       "sniffing": {
         "enabled": false
       }
-    }${RELAY_INBOUND_JSON}
+    }${RELAY_INBOUNDS_JSON}
   ],
   "outbounds": [
     {
@@ -113,7 +114,8 @@
       "streamSettings": {
         "sockopt": {
           "domainStrategy": "UseIPv4",
-          "tcpFastOpen": false,
+          "tcpFastOpen": true,
+          "tcpNoDelay": true,
           "tcpCongestion": "bbr",
           "tcpKeepAliveIdle": ${TCP_KEEPALIVE_IDLE},
           "tcpKeepAliveInterval": ${TCP_KEEPALIVE_INTERVAL}
@@ -129,7 +131,7 @@
   "routing": {
     "domainStrategy": "AsIs",
     "rules": [
-      ${RELAY_ROUTING_RULE_JSON}
+      ${RELAY_ROUTING_RULES_JSON}
       ${BLOCKED_UDP_RULE}
       {
         "type": "field",

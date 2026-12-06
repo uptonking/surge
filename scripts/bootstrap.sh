@@ -1,7 +1,7 @@
 #!/bin/sh
 # One-time setup on a fresh VPS (Debian/Ubuntu systemd or Alpine OpenRC).
 # Usage: ./scripts/bootstrap.sh [node_name]
-# Idempotent: preserves existing .env secrets.
+# Idempotent: preserves existing .secrets.env secrets.
 
 set -eu
 
@@ -17,15 +17,8 @@ load_env "${1:-}"
 log "=== surge bootstrap: node=${NODE_NAME} os=${OS_PRETTY} init=${INIT_SYSTEM} mem=${MEM_MB}MiB ==="
 
 install_base_packages
-if [ "${XRAY_ENABLE:-1}" = "1" ]; then
-	install_xray
-fi
-if [ "${HYSTERIA_ENABLE:-0}" = "1" ]; then
-	install_hysteria
-fi
-if [ "${GOST_ENABLE:-0}" = "1" ]; then
-	install_gost
-fi
+[ "${XRAY_ENABLE:-1}" = "1" ] && install_xray
+[ "${HYSTERIA_ENABLE:-0}" = "1" ] && install_hysteria
 ensure_secrets
 
 exec "${SCRIPT_DIR}/deploy.sh" "${NODE_NAME}"

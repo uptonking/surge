@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stop surge services.
+# Stop surge services and clear UDP hop rules.
 
 set -eu
 
@@ -13,6 +13,5 @@ load_env "${1:-}"
 
 svc_stop xray
 svc_stop hysteria
-svc_stop gost
-clear_hysteria_port_hop 2>/dev/null || true
+clear_all_port_hops 2>/dev/null || true
 log "services stopped and hop rules cleared"
