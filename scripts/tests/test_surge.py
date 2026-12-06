@@ -113,7 +113,7 @@ def test_clash_sync_and_cloudflare_plan() -> None:
         assert ext_relays[0]["udp"] is False and "packet-encoding" not in ext_relays[0]
 
         mod.update_clash_yaml(
-            cfg_file, "/usr/bin/true", hosts_map, direct + relays,
+            cfg_file, shutil.which("true") or "/bin/true", hosts_map, direct + relays,
             {p["name"] for p in relays}, {"surge-relay.aichorage.de"}, bay_rel_names,
         )
         updated = yaml.load(cfg_file.read_text())
