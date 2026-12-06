@@ -35,7 +35,7 @@ run_one() {
 	printf '=== [%s] %s -> %s ===\n' "$action" "$r_node" "$r_ssh"
 	if [ "$action" = "deploy" ]; then
 		ssh -o BatchMode=yes -o ConnectTimeout=12 "$r_ssh" \
-			"mkdir -p /opt/surge && rm -rf /opt/surge/nodes/*.env /opt/surge/scripts/lib/*.sh /opt/surge/scripts/gost.sh /opt/surge/services/gost && tar -C /opt/surge -xf - && chmod +x /opt/surge/scripts/*.sh /opt/surge/scripts/tests/*.sh && SURGE_SKIP_GIT_PULL=1 /opt/surge/scripts/deploy.sh '${r_node}' && /opt/surge/scripts/test.sh '${r_node}'" \
+			"mkdir -p /opt/surge && rm -rf /opt/surge/nodes/*.env /opt/surge/scripts/lib/*.sh /opt/surge/scripts/gost.sh /opt/surge/services/gost && tar -C /opt/surge --no-same-owner -xf - && chown -R root:root /opt/surge && chmod +x /opt/surge/scripts/*.sh /opt/surge/scripts/tests/*.sh && SURGE_SKIP_GIT_PULL=1 /opt/surge/scripts/deploy.sh '${r_node}' && /opt/surge/scripts/test.sh '${r_node}'" \
 			< "${tmp_dir}/bundle.tar"
 	elif [ "$action" = "test" ]; then
 		ssh -o BatchMode=yes -o ConnectTimeout=10 "$r_ssh" "/opt/surge/scripts/test.sh '${r_node}'"
